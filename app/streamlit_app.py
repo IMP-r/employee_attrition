@@ -321,14 +321,28 @@ elif mode == "批量上传 (CSV)":
     uploaded = st.file_uploader("", type="csv", label_visibility="collapsed")
     if uploaded:
         df = pd.read_csv(uploaded)
+        # 检查缺失列
         missing = [c for c in required_cols if c not in df.columns]
         if missing:
             st.error(f"数据文件缺少必要字段：{missing}")
         else:
-            probs = pipeline.predict_proba(df[required_cols])[:, 1]
+            # 1. 强制提取模型认识的列，过滤掉 CSV 里多余的 EmpID 或 TrueAttrition
+            df_model = df[required_cols]
+            
+            # 2. 预测概率并写回原表
+            probs = pipeline.predict_proba(df_model)[:, 1]
             df["离职概率"] = probs
             df["预测结果"] = np.where(probs >= 0.5, "离职", "留任")
-            st.dataframe(df.style.background_gradient(subset=["离职概率"], cmap="Reds"), use_container_width=True, height=400)
-            st.download_button("⬇️ 下载全量分析结果", df.to_csv(index=False).encode("utf-8-sig"), "attrition_predictions.csv", "text/csv")
-
+            
+            # 3. 使用原生 dataframe（去掉上色代码，防止云端环境崩溃）
+            st.dataframe(df, use_container_width=True, height=400)
+            
+            # 4. 下载按钮
+            st.download_button(
+                "⬇️ 下载全量分析结果", 
+                df.to_csv(index=False).encode("utf-8-sig"), 
+                "attrition_predictions.csv", 
+                "text/csv"
+            )
+            
 st.markdown('</div>', unsafe_allow_html=True)
