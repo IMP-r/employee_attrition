@@ -1,4 +1,11 @@
+<<<<<<< HEAD
 streamlit
 scikit-learn
 pandas
 joblib
+=======
+streamlit
+scikit-learn
+pandas
+joblib
+>>>>>>> 6fe121e226b8bb22d7df17d08e2db0bc29976005
