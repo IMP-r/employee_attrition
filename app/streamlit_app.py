@@ -344,6 +344,3 @@ elif mode == "批量上传 (CSV)":
                 "attrition_predictions.csv", 
                 "text/csv"
             )
-            
-st.markdown('</div>', unsafe_allow_html=True)
->>>>>>> 6fe121e226b8bb22d7df17d08e2db0bc29976005
